@@ -152,14 +152,14 @@
     :non-list-form
     (swap! tests-run conj :tolerates-non-list-body-forms)))
 
-(mfn/deftest deftest-records-call-log-test
-  (mfn/testing "records call log"
+(mfn/deftest deftest-records-call-history-test
+  (mfn/testing "records calls into the call history"
     (f/one-fn :arg1)
     (f/other-fn :arg2)
     (f/another-fn :arg3)
     (is (= [[#'f/one-fn :arg1] [#'f/other-fn :arg2] [#'f/another-fn :arg3]]
-           @mock/*call-log*))
-    (swap! tests-run conj :records-call-log-test)
+           @mock/*call-history*))
+    (swap! tests-run conj :records-call-history-test)
     (mfn/providing
       (f/one-fn :arg1) :ret-val)
     (mfn/verifying
@@ -198,7 +198,7 @@
     :testing-verifying
     :testing-verifying-eventually
     :tolerates-non-list-body-forms
-    :records-call-log-test})
+    :records-call-history-test})
 
 (defn teardown []
   (is (= @tests-run expected-tests-run))

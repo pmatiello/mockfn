@@ -68,69 +68,69 @@
 
 (deftest calls-ordered?-test
   (testing "matches when no calls are specified"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :arg]
-                                     [#'f/other-fn :arg1 :arg2]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]
+                                         [#'f/other-fn :arg1 :arg2]])]
       (is (xtras/calls-ordered?))))
 
   (testing "matches when a single call is specified"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :arg]
-                                     [#'f/other-fn :arg1 :arg2]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]
+                                         [#'f/other-fn :arg1 :arg2]])]
       (is (xtras/calls-ordered? [#'f/one-fn :arg]))))
 
   (testing "does not match missing calls"
-    (binding [mock/*call-log* (atom [])]
+    (binding [mock/*call-history* (atom [])]
       (is (false? (xtras/calls-ordered? [#'f/one-fn :arg])))))
 
   (testing "matches expected calls in order"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :arg]
-                                     [#'f/other-fn :arg1 :arg2]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]
+                                         [#'f/other-fn :arg1 :arg2]])]
       (is (xtras/calls-ordered?
             [#'f/one-fn :arg]
             [#'f/other-fn :arg1 :arg2]))))
 
   (testing "does not match calls in the wrong order"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :arg]
-                                     [#'f/other-fn :arg]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]
+                                         [#'f/other-fn :arg]])]
       (is (false? (xtras/calls-ordered?
                     [#'f/other-fn :arg]
                     [#'f/one-fn :arg])))))
 
   (testing "allows unrelated calls between expected calls"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :arg]
-                                     [#'f/other-fn :unrelated]
-                                     [#'f/another-fn]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]
+                                         [#'f/other-fn :unrelated]
+                                         [#'f/another-fn]])]
       (is (xtras/calls-ordered?
             [#'f/one-fn :arg]
             [#'f/another-fn]))))
 
   (testing "allows extra matching calls before the next expected call"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :arg]
-                                     [#'f/one-fn :arg]
-                                     [#'f/other-fn :arg1 :arg2]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]
+                                         [#'f/one-fn :arg]
+                                         [#'f/other-fn :arg1 :arg2]])]
       (is (xtras/calls-ordered?
             [#'f/one-fn :arg]
             [#'f/other-fn :arg1 :arg2]))))
 
   (testing "allows extra matching calls after the expected sequence"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :arg]
-                                     [#'f/other-fn :arg1 :arg2]
-                                     [#'f/one-fn :arg]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]
+                                         [#'f/other-fn :arg1 :arg2]
+                                         [#'f/one-fn :arg]])]
       (is (xtras/calls-ordered?
             [#'f/one-fn :arg]
             [#'f/other-fn :arg1 :arg2]))))
 
   (testing "allows in order repeated calls at different positions"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :arg]
-                                     [#'f/other-fn :arg1 :arg2]
-                                     [#'f/one-fn :arg]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]
+                                         [#'f/other-fn :arg1 :arg2]
+                                         [#'f/one-fn :arg]])]
       (is (xtras/calls-ordered?
             [#'f/one-fn :arg]
             [#'f/other-fn :arg1 :arg2]
             [#'f/one-fn :arg]))))
 
   (testing "distinguishes calls to different functions with the same arguments"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :arg]
-                                     [#'f/other-fn :arg]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]
+                                         [#'f/other-fn :arg]])]
       (is (xtras/calls-ordered?
             [#'f/one-fn :arg]
             [#'f/other-fn :arg]))
@@ -139,8 +139,8 @@
                     [#'f/one-fn :arg])))))
 
   (testing "distinguishes calls to the same function with different arguments"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :first]
-                                     [#'f/one-fn :second]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :first]
+                                         [#'f/one-fn :second]])]
       (is (xtras/calls-ordered?
             [#'f/one-fn :first]
             [#'f/one-fn :second]))
@@ -149,26 +149,26 @@
                     [#'f/one-fn :first])))))
 
   (testing "matches repeated expectations to separate calls"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :arg]
-                                     [#'f/one-fn :arg]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]
+                                         [#'f/one-fn :arg]])]
       (is (xtras/calls-ordered?
             [#'f/one-fn :arg]
             [#'f/one-fn :arg]))))
 
   (testing "does not match repeated expectations to a single call"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :arg]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]])]
       (is (false? (xtras/calls-ordered?
                     [#'f/one-fn :arg]
                     [#'f/one-fn :arg])))))
 
-  (testing "handles a missing call log as an empty call log"
-    (binding [mock/*call-log* nil]
+  (testing "handles a missing call history as an empty call history"
+    (binding [mock/*call-history* nil]
       (is (xtras/calls-ordered?))
       (is (false? (xtras/calls-ordered? [#'f/one-fn])))))
 
   (testing "matches and rejects calls using argument matchers"
-    (binding [mock/*call-log* (atom [[#'f/one-fn :fixed 12]
-                                     [#'f/other-fn :actual]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :fixed 12]
+                                         [#'f/other-fn :actual]])]
       (is (xtras/calls-ordered?
             [#'f/one-fn :fixed (matchers/at-least 10)]
             [#'f/other-fn (matchers/a Keyword)]))
@@ -177,20 +177,20 @@
                     [#'f/other-fn (matchers/a Keyword)])))))
 
   (testing "skips calls that do not match an argument matcher"
-    (binding [mock/*call-log* (atom [[#'f/one-fn 5]
-                                     [#'f/one-fn 12]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn 5]
+                                         [#'f/one-fn 12]])]
       (is (xtras/calls-ordered?
             [#'f/one-fn (matchers/at-least 10)]))))
 
   (testing "matches and rejects calls using variadic argument matchers"
-    (binding [mock/*call-log* (atom [[#'f/one-fn]
-                                     [#'f/one-fn :x]
-                                     [#'f/one-fn :x :y :z]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn]
+                                         [#'f/one-fn :x]
+                                         [#'f/one-fn :x :y :z]])]
       (is (xtras/calls-ordered?
             [#'f/one-fn (matchers/*> (matchers/a Keyword))]
             [#'f/one-fn (matchers/*> (matchers/a Keyword))]
             [#'f/one-fn (matchers/*> (matchers/a Keyword))])))
-    (binding [mock/*call-log* (atom [[#'f/one-fn :x 42]])]
+    (binding [mock/*call-history* (atom [[#'f/one-fn :x 42]])]
       (is (false? (xtras/calls-ordered?
                     [#'f/one-fn (matchers/*> (matchers/a Keyword))])))))
 

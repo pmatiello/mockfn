@@ -104,8 +104,8 @@
      (is (calls-ordered? [#'one-fn :x] [#'other-fn :y])))
    ```"
   [& expected]
-  (let [call-log (some-> mock/*call-log* deref)]
-    (->> call-log
+  (let [call-history (some-> mock/*call-history* deref)]
+    (->> call-history
          (reduce
            (fn [[next & tail :as remaining] call]
              (if (mock/matches-call? next call) tail remaining))

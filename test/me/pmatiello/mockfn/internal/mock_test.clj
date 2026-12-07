@@ -116,9 +116,9 @@
     (testing "throws exception when called with unexpected arguments"
       (is (thrown? ExceptionInfo (mock :x :y :z))))))
 
-(deftest mock-call-log-test
-  (testing "records log of mock function invocation"
-    (binding [mock/*call-log* (atom [])]
+(deftest mock-call-history-test
+  (testing "records history of mock function invocation"
+    (binding [mock/*call-history* (atom [])]
       (let [spec  {:fn    #'f/one-fn
                    :rules [{:args [] :ret-val :ok :calls (atom 0)}
                            {:args [:arg] :ret-val :ok :calls (atom 0)}]}
@@ -132,7 +132,7 @@
       (is (= [[#'f/one-fn]
               [#'f/one-fn :arg]
               [#'f/other-fn :arg1 :arg2]]
-             @mock/*call-log*)))))
+             @mock/*call-history*)))))
 
 (deftest matches-call?-test
   (testing "matches the expected function and arguments"

@@ -3,8 +3,8 @@
   (:require [me.pmatiello.mockfn.internal.mock :as mock])
   (:import (clojure.lang ExceptionInfo)))
 
-(defn ^:private new-or-existing-call-log! []
-  (atom (if mock/*call-log* @mock/*call-log* [])))
+(defn ^:private new-or-existing-call-history! []
+  (atom (if mock/*call-history* @mock/*call-history* [])))
 
 (defn ^:private fn-sym
   [func]
@@ -55,7 +55,7 @@
     (is (= :result (one-fn))))
   ```"
   [bindings & body]
-  `(binding [mock/*call-log* (#'new-or-existing-call-log!)]
+  `(binding [mock/*call-history* (#'new-or-existing-call-history!)]
      (with-redefs ~(->> bindings (partition-strictly 2) func->spec as-redefs)
        ~@body)))
 
@@ -79,7 +79,7 @@
   [bindings & body]
   (let [specs#  (->> bindings (partition-strictly 3) func->spec)
         un-var# #(if (var? %) (var-get %) %)]
-    `(binding [mock/*call-log* (#'new-or-existing-call-log!)]
+    `(binding [mock/*call-history* (#'new-or-existing-call-history!)]
        (with-redefs ~(as-redefs specs#)
          (let [result# (do ~@body)]
            (doseq [mock# (->> ~specs# keys (map ~un-var#))]
@@ -119,7 +119,7 @@
     (assert (number? max-attempts#))
     (assert (number? interval-ms#))
     (assert (pos? max-attempts#))
-    `(binding [mock/*call-log* (#'new-or-existing-call-log!)]
+    `(binding [mock/*call-history* (#'new-or-existing-call-history!)]
        (with-redefs ~(as-redefs specs#)
          (let [result# (do ~@body)]
            (loop [attempt# 0]

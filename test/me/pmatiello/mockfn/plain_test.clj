@@ -81,7 +81,7 @@
           (macroexpand '(me.pmatiello.mockfn.plain/providing
                           [(f/one-fn) :result :malformed])))))
 
-  (testing "records call log"
+  (testing "records calls into the call history"
     (plain/providing
       [(f/one-fn) :ret-val
        (f/other-fn :arg) :ret-val
@@ -92,7 +92,7 @@
       (is (= [[#'f/one-fn]
               [#'f/other-fn :arg]
               [#'f/another-fn :arg1 :arg2]]
-             @mock/*call-log*)))))
+             @mock/*call-history*)))))
 
 (deftest verifying-test
   (testing "mocks functions without arguments"
@@ -184,7 +184,7 @@
           (macroexpand '(me.pmatiello.mockfn.plain/verifying
                           [(f/one-fn) :result (matchers/exactly 1) :malformed])))))
 
-  (testing "records call log"
+  (testing "records calls into the call history"
     (plain/verifying
       [(f/one-fn) :ret-val (matchers/exactly 1)
        (f/other-fn :arg) :ret-val (matchers/exactly 1)
@@ -195,7 +195,7 @@
       (is (= [[#'f/one-fn]
               [#'f/other-fn :arg]
               [#'f/another-fn :arg1 :arg2]]
-             @mock/*call-log*)))))
+             @mock/*call-history*)))))
 
 (deftest verifying-eventually-test
   (testing "verifies function calls within the limit of attempts"
@@ -280,7 +280,7 @@
       [(f/one-fn) :mocked (matchers/exactly 1)]
       (f/one-fn)))
 
-  (testing "records call log"
+  (testing "records calls into the call history"
     (plain/verifying-eventually
       {:max-attempts 1 :interval-ms 0}
       [(f/one-fn) :ret-val (matchers/exactly 1)
@@ -292,7 +292,7 @@
       (is (= [[#'f/one-fn]
               [#'f/other-fn :arg]
               [#'f/another-fn :arg1 :arg2]]
-             @mock/*call-log*)))))
+             @mock/*call-history*)))))
 
 (deftest match-ordering-test
   (testing "prefers the first declared matching stub regardless of extra bindings"
@@ -327,19 +327,19 @@
     (plain/providing
       [(f/one-fn) :ret-val]
       (f/one-fn)
-      (is (= [[#'f/one-fn]] @mock/*call-log*))
+      (is (= [[#'f/one-fn]] @mock/*call-history*))
       (plain/providing
         [(f/other-fn :arg1) :ret-val]
         (f/other-fn :arg1)
-        (is (= [[#'f/one-fn] [#'f/other-fn :arg1]] @mock/*call-log*)))
+        (is (= [[#'f/one-fn] [#'f/other-fn :arg1]] @mock/*call-history*)))
       (plain/verifying
         [(f/other-fn :arg2) :ret-val (matchers/any)]
         (f/other-fn :arg2)
-        (is (= [[#'f/one-fn] [#'f/other-fn :arg2]] @mock/*call-log*)))
+        (is (= [[#'f/one-fn] [#'f/other-fn :arg2]] @mock/*call-history*)))
       (plain/verifying-eventually
         {:max-attempts 1 :interval-ms 0}
         [(f/other-fn :arg3) :ret-val (matchers/any)]
         (f/other-fn :arg3)
-        (is (= [[#'f/one-fn] [#'f/other-fn :arg3]] @mock/*call-log*)))
-      (is (= [[#'f/one-fn]] @mock/*call-log*)))
-    (is (nil? mock/*call-log*))))
+        (is (= [[#'f/one-fn] [#'f/other-fn :arg3]] @mock/*call-history*)))
+      (is (= [[#'f/one-fn]] @mock/*call-history*)))
+    (is (nil? mock/*call-history*))))
