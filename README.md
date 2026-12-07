@@ -118,6 +118,9 @@ It's also possible to configure multiple mocks, for multiple functions, at once.
     (is (= :result-2 (other-fn :argument))))))
 ```
 
+Calls to mocked functions throw an exception when their arguments do not match
+any configured pattern.
+
 #### Verifying interactions
 
 The `verifying` macro works similarly, but also defines an expectation for the
@@ -233,7 +236,8 @@ the mocking macros around the test code.
 #### Stubbing function calls
 
 The `providing` form replaces functions with mocks. These mocks return
-preconfigured values when called with the expected arguments.
+preconfigured values when called with the expected arguments. They throw
+exceptions when called with unexpected arguments.
 
 ```clj
 (mfn/deftest providing-test
