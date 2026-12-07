@@ -9,6 +9,7 @@ be used alongside a regular testing framework such as `clojure.test`.
 <!-- TOC -->
 
 * [me.pmatiello/mockfn](#mepmatiellomockfn)
+    * [Installation](#installation)
     * [Usage](#usage)
         * [Framework-agnostic usage](#framework-agnostic-usage)
             * [Stubbing function calls](#stubbing-function-calls)
@@ -44,6 +45,24 @@ be used alongside a regular testing framework such as `clojure.test`.
     * [License](#license)
 
 <!-- TOC -->
+
+## Installation
+
+This library is available as a dependency for Clojure projects.
+
+Clojure Deps dependency information:
+
+```clj
+me.pmatiello/mockfn {:mvn/version "VERSION"}
+```
+
+Leiningen dependency information:
+
+```clj
+[me.pmatiello/mockfn "VERSION"]
+```
+
+The latest published version is listed in the [changelog](./CHANGELOG.md).
 
 ## Usage
 
