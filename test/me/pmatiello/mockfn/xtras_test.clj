@@ -66,6 +66,17 @@
                me.pmatiello.mockfn.fixtures/SomeProtocol
                {:missing me.pmatiello.mockfn.fixtures/one-fn}))))))
 
+(deftest call-history-test
+  (testing "returns the current call history"
+    (binding [mock/*call-history* (atom [[#'f/one-fn :arg]
+                                         [#'f/other-fn :arg1 :arg2]])]
+      (is (= [[#'f/one-fn :arg] [#'f/other-fn :arg1 :arg2]]
+             (xtras/call-history)))))
+
+  (testing "returns nil when outside of a mocking scope"
+    (binding [mock/*call-history* nil]
+      (is (nil? (xtras/call-history))))))
+
 (deftest calls-ordered?-test
   (testing "matches when no calls are specified"
     (binding [mock/*call-history* (atom [[#'f/one-fn :arg]

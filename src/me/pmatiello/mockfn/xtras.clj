@@ -84,6 +84,16 @@
            (fn [[mtd args]]
              `(~(symbol mtd) ~args (~(mtd->fn mtd) ~@args))) prepd-sigs))))
 
+(defn call-history
+  "Returns the call history for the currently active mocking scope.
+
+   The function returns `nil` when called outside a mocking scope. Also, the
+   history may be incomplete when mocked functions are called from threads that
+   do not inherit the current dynamic bindings, such as manually created
+   `Thread` instances."
+  []
+  (some-> mock/*call-history* deref))
+
 (defn calls-ordered?
   "Returns whether calls to mock functions occurred in the specified order.
 
@@ -104,10 +114,9 @@
      (is (calls-ordered? [#'one-fn :x] [#'other-fn :y])))
    ```"
   [& expected]
-  (let [call-history (some-> mock/*call-history* deref)]
-    (->> call-history
-         (reduce
-           (fn [[next & tail :as remaining] call]
-             (if (mock/matches-call? next call) tail remaining))
-           expected)
-         empty?)))
+  (->> (call-history)
+       (reduce
+         (fn [[next & tail :as remaining] call]
+           (if (mock/matches-call? next call) tail remaining))
+         expected)
+       empty?))
