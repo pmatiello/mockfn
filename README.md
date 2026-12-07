@@ -447,6 +447,15 @@ Calls may have other calls between them. Each expected function Var must match
 exactly; arguments follow the mock argument-matching rules, including argument
 matchers.
 
+The history of mock invocations is exposed through the `call-history`
+function, also available in the `xtras` namespace, which can be used to inspect
+the actual order of invocations when an ordering test fails.
+
+```clj
+(is (xtras/calls-ordered? [#'f/other-fn :arg] [#'f/one-fn :arg])
+    {:actual (xtras/call-history)})
+```
+
 #### Mocking protocol methods
 
 The `reify-with` macro receives a protocol and a mapping of methods to

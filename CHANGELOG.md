@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Added the xtras/call-history function to expose the history of mock invocations.
 - Improved documentation.
 
 ## 0.13.0 - 2026-10-07
