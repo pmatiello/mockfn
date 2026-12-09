@@ -50,19 +50,19 @@ be used alongside a regular testing framework such as `clojure.test`.
 
 This library is available as a dependency for Clojure projects.
 
-Clojure Deps dependency information:
+Dependency declaration for Clojure Deps:
 
 ```clj
 me.pmatiello/mockfn {:mvn/version "VERSION"}
 ```
 
-Leiningen dependency information:
+Dependency declaration for Leiningen:
 
 ```clj
 [me.pmatiello/mockfn "VERSION"]
 ```
 
-The latest published version is listed in the [changelog](./CHANGELOG.md).
+All published versions are listed in the [changelog](./CHANGELOG.md).
 
 ## Usage
 
@@ -79,9 +79,10 @@ available and described in the
 In order to use `mockfn`, it's enough to require it in a test namespace.
 
 ```clj
-(:require [me.pmatiello.mockfn.plain :as mfn]
-          [me.pmatiello.mockfn.matchers :as mfn.m]
-          ...)
+(ns some.ns-test
+  (:require [me.pmatiello.mockfn.plain :as mfn]
+            [me.pmatiello.mockfn.matchers :as mfn.m]
+            ...))
 ```
 
 This makes `mockfn`'s features available in the namespace.
@@ -227,10 +228,11 @@ macros that allow mocks to be declared alongside the test code without nesting
 the mocking macros around the test code.
 
 ```clj
-(:require [clojure.test :refer :all]
-          [me.pmatiello.mockfn.clj-test :as mfn]
-          [me.pmatiello.mockfn.matchers :as mfn.m]
-          ...)
+(ns some.ns-test
+  (:require [clojure.test :refer :all]
+            [me.pmatiello.mockfn.clj-test :as mfn]
+            [me.pmatiello.mockfn.matchers :as mfn.m]
+            ...))
 ```
 
 #### Stubbing function calls
